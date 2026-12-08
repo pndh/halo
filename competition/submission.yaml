@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Run Doctor: Ministral-3-8B post-trained to diagnose training runs from their logs and forecast the next fault"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Run Doctor reads a training run's log, rendered by rundoc into a compact window, and returns one JSON verdict: the fault now, the evidence lines, the action to take, and a forecast of the next fault with a probability and a horizon. We post-trained Ministral-3-8B-Instruct with Halo SFT (LoRA r32, 2 epochs, one H200) on 1,997 windows cut from real public training logs and our own fault-injection runs. Labels come from what each run actually did after the cut, not from a model; Muse Spark 1.3 wrote only the explanation text. On held-out logs (no shared run or author), D1 label accuracy goes from 0.158 to 0.838 and forecast recall from 0.078 to 0.557; it matches or beats Muse Spark 1.3 and Muse Wonder 1.0 at diagnosis and forecasts 3-13x more of the faults that later happen. The model ships inside rundoc (github.com/pndh/rundoc), which watches runs locally, in a Hugging Face Trainer or on Modal, checks jobs before launch and can stop a failing run."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "f08583f65e4bb927f0f3d61d6d16daaa01ef7824"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python competition/run_doctor/eval.py --model huynp2/run-doctor-8b"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 5     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "D1 label accuracy: exact fault label on 300 held-out windows from real public training logs"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "fraction correct"
+  baseline: 0.158    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.838       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 17
+  conditions: "Eval seeds 1-3, temperature 0.7, top_p 0.95, max 400 new tokens, max_model_len 6144, vLLM, bf16, 1x H100. Training seed 17. Means over the 3 eval seeds."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "D1 label accuracy", baseline: 0.158, value: 0.838}
+    - {label: "D1 macro F1", baseline: 0.202, value: 0.703}
+    - {label: "D1 false alarms on healthy windows (lower is better)", baseline: 0.871, value: 0.075}
+    - {label: "D1 forecast recall", baseline: 0.078, value: 0.557}
+    - {label: "D1 forecast precision", baseline: 0.029, value: 0.570}
+    - {label: "D1 forecast false alarms (lower is better)", baseline: 0.840, value: 0.191}
+    - {label: "D2 label accuracy", baseline: 0.126, value: 0.709}
+    - {label: "D2 macro F1", baseline: 0.129, value: 0.490}
+    - {label: "D2 false alarms on healthy windows (lower is better)", baseline: 0.919, value: 0.205}
+    - {label: "D2 forecast recall", baseline: 0.070, value: 0.554}
+    - {label: "D2 forecast precision", baseline: 0.077, value: 0.912}
+  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +114,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "huynp2/run-doctor-8b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/run_doctor/sft_rundoc.yaml"            # path of the Halo config you trained with
+  command: "torchrun --standalone --nproc_per_node=1 scripts/training/sft.py competition/run_doctor/sft_rundoc.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "huynp2/run-doctor-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "https://github.com/pndh/rundoc (scripts/build_hf.py, scripts/label_inject.py, scripts/teacher.py, rundoc/inputs.py)"      # path of the code that generated it
+  generated_with: ["Meta API: Muse Spark 1.3"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python competition/run_doctor/eval.py --model huynp2/run-doctor-8b"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "huynp2/run-doctor-data (eval/d1_forecast.jsonl, eval/d2_event.jsonl)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,8 +132,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: all training (Halo SFT on H200), all evaluation (H100), the fault-injection runs that make 312 training windows (L4), and the live GRPO demo (L4). rundoc also wraps Modal: a pre-launch review that checks every library call against the job image in a Modal Sandbox, a launcher that streams the log to the doctor, auto-stop, and a cost report."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/huynp2/run-doctor"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -150,16 +162,17 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/huynp2/run-doctor"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+agents:
+  - {name: "Claude Code", model: "claude-opus-5-5"}          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "eval_command takes the model as --model: run it with --model mistralai/Ministral-3-8B-Instruct-2512-BF16 for the base. It runs 3 seeds itself and prints mean and std for D1 and D2. It uses vLLM when installed (Halo vLLM image) and transformers otherwise; our numbers are from vLLM. Muse Spark 1.3 and Muse Wonder 1.0 scores in the writeup are one greedy pass through the Meta API on the same prompts."           # free form: anything else the judges should know
+limitations: "More false alarms than Muse Spark 1.3 (D1 7.5% vs 5.4%, D2 20.5% vs 12.1%) and a fault forecast on 19% of D1 runs that stay healthy. Run Doctor learned our outcome-based label definitions in training while the Muse models only read them in the prompt. Training data is mostly supervised fine-tuning logs with five fault labels; RL metrics and faults such as reward hacking are rare, and on a 15-window set of rarer faults it is no better than the base model. Explanations come from one teacher model. Not tested on proprietary training stacks or very large runs."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

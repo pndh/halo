@@ -1,0 +1,35 @@
+# Halo LoRA SFT: Ministral 3 8B -> Run Doctor (log window -> JSON verdict). The exact recipe of the submitted run.
+# Paths as in our Modal job: /m holds mistralai/Ministral-3-8B-Instruct-2512-BF16 (hf download ... --exclude
+# '*consolidated*' --local-dir /m) and /data/train.jsonl is train/train.jsonl of huynp2/run-doctor-data with only
+# its "messages" field kept (our job drops "meta").
+# Launch: torchrun --standalone --nproc_per_node=1 scripts/training/sft.py competition/run_doctor/sft_rundoc.yaml
+model_name_or_path: /m
+use_liger_kernel: false
+dataset:
+- /data/train.jsonl
+conversation_field: messages
+test_size: 0.02
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 15
+max_length: 4608
+packing: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+seed: 17
+output_dir: /work/sft
+save_strategy: epoch
+save_only_model: true
+logging_steps: 5
+logging_first_step: true
+report_to: none
+assistant_message_template: "[/INST]"
