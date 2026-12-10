@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-mistral
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
-- Best-use tracks: modal
+- Best-use tracks: modal, lovable
 - Team lead: @pndh
 - Branch of the public fork that holds the final code: run-doctor
 
