@@ -9,6 +9,8 @@ the fault now, the evidence, the action, and a forecast of the next fault.
 - `sft_rundoc.yaml`: the exact Halo SFT recipe of the submitted model.
 - `baselines.py`: no-model baselines on the same sets (always "healthy", rundoc's alert rules), CPU only.
   Needs `pip install git+https://github.com/pndh/rundoc`.
+- `frontier.py`: the same sets through OpenRouter (`OPENROUTER_API_KEY`), one greedy pass, reasoning off with
+  `--effort none`. We ran Claude Sonnet 5.5 and GPT-5.6 Terra; replies are in the dataset under `eval/frontier/`.
 
 ```bash
 python competition/run_doctor/eval.py --model huynp2/run-doctor-8b
