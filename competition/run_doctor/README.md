@@ -14,4 +14,4 @@ python competition/run_doctor/eval.py --model mistralai/Ministral-3-8B-Instruct-
 ```
 
 Model: https://huggingface.co/huynp2/run-doctor-8b · Data: https://huggingface.co/datasets/huynp2/run-doctor-data ·
-Writeup: https://huggingface.co/spaces/huynp2/run-doctor · Tool: https://github.com/pndh/rundoc
+Writeup: https://rundocwriteup.lovable.app · Tool: https://github.com/pndh/rundoc

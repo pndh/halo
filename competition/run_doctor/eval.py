@@ -17,7 +17,7 @@ actually did after the cut. Sets (dataset huynp2/run-doctor-data, folder eval/):
 
 Both sets share no run and no author with the training data. Seeds 1..N sample at temperature 0.7, top_p 0.95.
 Headline metric (result.value): D1 label accuracy. All metrics and both sets are printed, as mean ± std over
-seeds, and written to --out/summary.json. Needs one GPU, no tokens; about 4 minutes on an H100 after download.
+seeds, and written to --out/summary.json. Needs one GPU, no tokens; about 7 minutes on an H100 with vLLM, model download included.
 """
 from __future__ import annotations
 

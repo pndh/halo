@@ -20,7 +20,7 @@ from real public training logs and our own fault-injection runs, with labels tak
 did after the cut; Muse Spark 1.3 wrote only the explanation text. Untrained models flag almost every healthy
 window or almost never look ahead; Run Doctor does both jobs, and ships inside rundoc
 (github.com/pndh/rundoc), which watches runs and can stop a failing one. Writeup:
-https://huggingface.co/spaces/huynp2/run-doctor
+https://rundocwriteup.lovable.app
 
 ## Result
 
@@ -49,7 +49,7 @@ python competition/run_doctor/eval.py --model huynp2/run-doctor-8b
 # the base model: --model mistralai/Ministral-3-8B-Instruct-2512-BF16
 ```
 
-One GPU, measured on H100, about 5 minutes with vLLM after the download. No tokens. It runs the 3 seeds itself.
+One GPU, measured on H100, about 7 minutes with vLLM including the model download (433 s measured on the published model). No tokens. It runs the 3 seeds itself.
 
 ## What it builds on
 

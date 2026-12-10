@@ -58,7 +58,7 @@ run:
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 5     # how long the command takes on that hardware
+  minutes: 8     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -133,7 +133,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: all training (Halo SFT on H200), all evaluation (H100), the fault-injection runs that make 312 training windows (L4), and the live GRPO demo (L4). rundoc also wraps Modal: a pre-launch review that checks every library call against the job image in a Modal Sandbox, a launcher that streams the log to the doctor, auto-stop, and a cost report."          # which partner platforms you used, and for what
-  url: "https://huggingface.co/spaces/huynp2/run-doctor"           # where to look at what you built, for example a demo
+  url: "https://rundocwriteup.lovable.app"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -162,7 +162,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: "https://huggingface.co/spaces/huynp2/run-doctor"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://rundocwriteup.lovable.app"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -170,7 +170,7 @@ writeup: "https://huggingface.co/spaces/huynp2/run-doctor"         # address of 
 artifacts: []       # paths with logs, traces or profiles
 agents:
   - {name: "Claude Code", model: "claude-opus-5-5"}          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "eval_command takes the model as --model: run it with --model mistralai/Ministral-3-8B-Instruct-2512-BF16 for the base. It runs 3 seeds itself and prints mean and std for D1 and D2. It uses vLLM when installed (Halo vLLM image) and transformers otherwise; our numbers are from vLLM. Muse Spark 1.3 and Muse Wonder 1.0 scores in the writeup are one greedy pass through the Meta API on the same prompts."           # free form: anything else the judges should know
+notes: "eval_command takes the model as --model: run it with --model mistralai/Ministral-3-8B-Instruct-2512-BF16 for the base. It runs 3 seeds itself and prints mean and std for D1 and D2. It uses vLLM when installed (Halo vLLM image) and transformers otherwise; our numbers are from vLLM. Muse Spark 1.3 and Muse Wonder 1.0 scores in the writeup are one greedy pass through the Meta API on the same prompts. Checked on Dec 10 on one H100 (vLLM 0.34): this exact command on the published huynp2/run-doctor-8b gave D1 label accuracy 0.839 ± 0.006 (433 s including the model download), and 0.156 ± 0.012 on the base (346 s); the transformers fallback also ran."           # free form: anything else the judges should know
 limitations: "More false alarms than Muse Spark 1.3 (D1 7.5% vs 5.4%, D2 20.5% vs 12.1%) and a fault forecast on 19% of D1 runs that stay healthy. Run Doctor learned our outcome-based label definitions in training while the Muse models only read them in the prompt. Training data is mostly supervised fine-tuning logs with five fault labels; RL metrics and faults such as reward hacking are rare, and on a 15-window set of rarer faults it is no better than the base model. Explanations come from one teacher model. Not tested on proprietary training stacks or very large runs."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
