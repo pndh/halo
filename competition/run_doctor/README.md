@@ -7,6 +7,8 @@ the fault now, the evidence, the action, and a forecast of the next fault.
   and D2 (214 windows) for 3 sampled seeds, prints every metric as mean ± std, writes `summary.json` and the raw
   replies. vLLM if installed, transformers otherwise.
 - `sft_rundoc.yaml`: the exact Halo SFT recipe of the submitted model.
+- `baselines.py`: no-model baselines on the same sets (always "healthy", rundoc's alert rules), CPU only.
+  Needs `pip install git+https://github.com/pndh/rundoc`.
 
 ```bash
 python competition/run_doctor/eval.py --model huynp2/run-doctor-8b
