@@ -21,6 +21,7 @@ did after the cut; Muse Spark 1.3 wrote only the explanation text. Untrained mod
 window or almost never look ahead; Run Doctor does both jobs, and ships inside rundoc
 (github.com/pndh/rundoc), which watches runs and can stop a failing one. Writeup:
 https://rundocwriteup.lovable.app
+Post on X: https://x.com/HuyPhamjk/status/2132176331903262873
 
 ## Result
 
