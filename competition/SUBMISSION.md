@@ -22,6 +22,7 @@ window or almost never look ahead; Run Doctor does both jobs, and ships inside r
 (github.com/pndh/rundoc), which watches runs and can stop a failing one. Writeup:
 https://rundocwriteup.lovable.app
 Post on X: https://x.com/HuyPhamjk/status/2132176331903262873
+Agent trajectories (Claude Code, redacted): https://huggingface.co/datasets/huynp2/run-doctor-trajectories
 
 ## Result
 
